@@ -465,7 +465,8 @@ async def get_contacts(user_id: str):
     """Get user's emergency contacts"""
     try:
         contacts = await db.emergency_contacts.find(
-            {'user_id': user_id}
+            {'user_id': user_id},
+            {'_id': 0}  # Exclude MongoDB ObjectId
         ).sort('priority', 1).to_list(10)
         
         return {
