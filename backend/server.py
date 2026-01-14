@@ -625,7 +625,7 @@ async def update_settings(request: SettingsUpdate):
             upsert=True
         )
         
-        settings = await db.settings.find_one({'user_id': request.user_id})
+        settings = await db.settings.find_one({'user_id': request.user_id}, {'_id': 0})
         
         return {
             'success': True,
