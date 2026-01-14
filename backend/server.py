@@ -796,6 +796,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.on_event("startup")
+async def startup_event():
+    """Start the background scheduler on app startup"""
+    logger.info("🚀 Starting Mein Theek hu API...")
+    logger.info("⏰ Initializing background scheduler for overdue check-in monitoring...")
+    
+    # Add job to check for overdue check-ins every hour
+    scheduler.add_job(
+        check_overdue_checkins,
+        trigger=IntervalTrigger(hours=1),
+        id='check_overdue_checkins',
+        name='Check for overdue check-ins',
+        replace_existing=True
+    )
+    
+    scheduler.start()
+    logger.info("✅ Scheduler started! Will check for overdue check-ins every hour.")
+    
+    # Run immediately on startup
+    await check_overdue_checkins()
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
+    """Cleanup on app shutdown"""
+    logger.info("🛑 Shutting down scheduler...")
+    scheduler.shutdown()
+    logger.info("🛑 Closing database connection...")
     client.close()
+    logger.info("✅ Shutdown complete.")
