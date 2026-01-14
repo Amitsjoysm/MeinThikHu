@@ -117,7 +117,7 @@ export default function SettingsScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color="#4CAF50" />
+        <ActivityIndicator size="large" color="#FF9933" />
       </SafeAreaView>
     );
   }
@@ -125,11 +125,21 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.content}>
+        {/* Tricolor Header Bar */}
+        <View style={styles.tricolorHeader}>
+          <View style={[styles.tricolorStripe, { backgroundColor: '#FF9933' }]} />
+          <View style={[styles.tricolorStripe, { backgroundColor: '#FFFFFF' }]} />
+          <View style={[styles.tricolorStripe, { backgroundColor: '#138808' }]} />
+        </View>
+
         <Text style={styles.title}>Settings</Text>
 
         {/* Profile Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Profile</Text>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="person-circle" size={24} color="#FF9933" />
+            <Text style={styles.sectionTitle}>Profile</Text>
+          </View>
           
           <View style={styles.card}>
             <Text style={styles.label}>Phone Number</Text>
@@ -161,7 +171,10 @@ export default function SettingsScreen() {
 
         {/* Check-in Settings */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Check-in Settings</Text>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="time" size={24} color="#FFFFFF" />
+            <Text style={styles.sectionTitle}>Check-in Settings</Text>
+          </View>
           
           <View style={styles.card}>
             <Text style={styles.label}>Check-in Interval (hours)</Text>
@@ -189,7 +202,7 @@ export default function SettingsScreen() {
               <Switch
                 value={reminderEnabled}
                 onValueChange={setReminderEnabled}
-                trackColor={{ false: '#767577', true: '#4CAF50' }}
+                trackColor={{ false: '#767577', true: '#FF9933' }}
                 thumbColor={'#fff'}
               />
             </View>
@@ -227,7 +240,10 @@ export default function SettingsScreen() {
 
         {/* About Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About</Text>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="information-circle" size={24} color="#138808" />
+            <Text style={styles.sectionTitle}>About</Text>
+          </View>
           
           <View style={styles.card}>
             <Text style={styles.label}>Version</Text>
@@ -236,9 +252,12 @@ export default function SettingsScreen() {
 
           <View style={styles.card}>
             <Text style={styles.aboutText}>
-              Mein Theek hu is a safety check-in app that helps you stay connected
+              <Text style={{ color: '#FF9933', fontWeight: '700' }}>Mein Theek hu</Text> is a safety check-in app that helps you stay connected
               with your loved ones. If you miss a check-in, your emergency contacts
               will be automatically notified.
+            </Text>
+            <Text style={[styles.aboutText, { marginTop: 12, color: '#FF9933' }]}>
+              🇮🇳 Made in India with ❤️
             </Text>
           </View>
         </View>
@@ -258,37 +277,56 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#0a0a0a',
   },
   content: {
     flex: 1,
     padding: 24,
   },
+  tricolorHeader: {
+    flexDirection: 'row',
+    height: 6,
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 24,
+  },
+  tricolorStripe: {
+    flex: 1,
+    height: '100%',
+  },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
     color: '#fff',
-    marginBottom: 24,
+    marginBottom: 32,
   },
   section: {
     marginBottom: 32,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#4CAF50',
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 16,
   },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#fff',
+    marginLeft: 12,
+  },
   card: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.8)',
+    borderRadius: 16,
+    padding: 20,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.2)',
   },
   label: {
     fontSize: 16,
     color: '#fff',
     marginBottom: 4,
+    fontWeight: '600',
   },
   value: {
     fontSize: 16,
@@ -299,14 +337,17 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 4,
     marginBottom: 8,
+    lineHeight: 18,
   },
   input: {
     backgroundColor: '#1a1a1a',
-    borderRadius: 8,
-    padding: 12,
+    borderRadius: 12,
+    padding: 14,
     fontSize: 16,
     color: '#fff',
     marginTop: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.2)',
   },
   switchRow: {
     flexDirection: 'row',
@@ -317,23 +358,33 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   smallButton: {
-    backgroundColor: '#4CAF50',
-    borderRadius: 8,
-    padding: 10,
+    backgroundColor: '#FF9933',
+    borderRadius: 12,
+    padding: 12,
     alignItems: 'center',
     marginTop: 12,
+    shadowColor: '#FF9933',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
   smallButtonText: {
     color: '#fff',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   button: {
-    backgroundColor: '#4CAF50',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: '#138808',
+    borderRadius: 16,
+    padding: 18,
     alignItems: 'center',
     marginTop: 8,
+    shadowColor: '#138808',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -341,25 +392,27 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   aboutText: {
     fontSize: 14,
     color: '#ccc',
-    lineHeight: 20,
+    lineHeight: 22,
   },
   logoutButton: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: 'rgba(244, 67, 54, 0.1)',
+    borderRadius: 16,
+    padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(244, 67, 54, 0.3)',
   },
   logoutText: {
     color: '#f44336',
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     marginLeft: 8,
   },
 });
