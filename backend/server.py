@@ -416,7 +416,8 @@ async def get_checkin_history(user_id: str, limit: int = 10):
     """Get user's check-in history"""
     try:
         checkins = await db.checkins.find(
-            {'user_id': user_id}
+            {'user_id': user_id},
+            {'_id': 0}  # Exclude MongoDB ObjectId
         ).sort('timestamp', -1).limit(limit).to_list(limit)
         
         return {
