@@ -585,7 +585,7 @@ async def send_alert(request: AlertRequest, background_tasks: BackgroundTasks):
 async def get_settings(user_id: str):
     """Get user settings"""
     try:
-        settings = await db.settings.find_one({'user_id': user_id})
+        settings = await db.settings.find_one({'user_id': user_id}, {'_id': 0})
         
         if not settings:
             # Create default settings
@@ -596,6 +596,8 @@ async def get_settings(user_id: str):
                 'reminder_hours_before': 6
             }
             await db.settings.insert_one(settings)
+            # Remove _id from the response
+            settings.pop('_id', None)
         
         return {
             'success': True,
