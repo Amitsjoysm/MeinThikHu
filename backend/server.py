@@ -36,6 +36,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Initialize scheduler
+scheduler = AsyncIOScheduler()
+
 # ==================== MODELS ====================
 
 class SendOTPRequest(BaseModel):
