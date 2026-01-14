@@ -175,6 +175,127 @@ async def geocode_location(lat: float, lon: float) -> Optional[str]:
         logger.error(f"Error geocoding: {str(e)}")
         return None
 
+# ==================== BACKGROUND JOBS ====================
+
+async def check_overdue_checkins():
+    """Background job to check for overdue check-ins and send alerts"""
+    try:
+        logger.info("🔍 Checking for overdue check-ins...")
+        
+        # Get all users
+        users = await db.users.find({'last_checkin': {'$exists': True, '$ne': None}}).to_list(1000)
+        
+        overdue_count = 0
+        for user in users:
+            try:
+                # Get user settings
+                settings = await db.settings.find_one({'user_id': user['user_id']})
+                interval_hours = settings.get('checkin_interval_hours', 48) if settings else 48
+                
+                # Check if user has emergency contacts
+                contact_count = await db.emergency_contacts.count_documents({'user_id': user['user_id']})
+                if contact_count == 0:
+                    continue  # Skip users without emergency contacts
+                
+                # Calculate if overdue
+                last_checkin = user.get('last_checkin')
+                if last_checkin:
+                    next_due = last_checkin + timedelta(hours=interval_hours)
+                    now = datetime.utcnow()
+                    
+                    if now > next_due:
+                        # Check if alert was already sent recently (prevent spam)
+                        recent_alert = await db.alerts.find_one({
+                            'user_id': user['user_id'],
+                            'timestamp': {'$gt': now - timedelta(hours=24)}
+                        })
+                        
+                        if not recent_alert:
+                            logger.warning(f"⚠️ User {user['phone']} is overdue! Sending alerts...")
+                            
+                            # Get emergency contacts
+                            contacts = await db.emergency_contacts.find(
+                                {'user_id': user['user_id']}
+                            ).sort('priority', 1).to_list(10)
+                            
+                            # Get user's last known location from last check-in
+                            last_checkin_doc = await db.checkins.find_one(
+                                {'user_id': user['user_id']},
+                                sort=[('timestamp', -1)]
+                            )
+                            
+                            location = last_checkin_doc.get('location') if last_checkin_doc else None
+                            address = last_checkin_doc.get('address') if last_checkin_doc else None
+                            maps_link = None
+                            
+                            if location and 'latitude' in location and 'longitude' in location:
+                                lat = location['latitude']
+                                lon = location['longitude']
+                                maps_link = f"https://maps.google.com/?q={lat},{lon}"
+                                if not address:
+                                    address = await geocode_location(lat, lon)
+                            
+                            # Create alert message
+                            user_name = user.get('name', 'User')
+                            phone = user.get('phone', 'Unknown')
+                            hours_overdue = int((now - next_due).total_seconds() / 3600)
+                            
+                            message = f"🚨 ALERT: {user_name} ({phone}) has not checked in for {hours_overdue}+ hours (due {hours_overdue} hours ago). Please check on them immediately."
+                            
+                            if address:
+                                message += f"\n📍 Last location: {address}"
+                            if maps_link:
+                                message += f"\n🗺️ Maps: {maps_link}"
+                            
+                            # Send alerts to all contacts
+                            alerts_sent = []
+                            for contact in contacts:
+                                # Send SMS
+                                sms_sent = send_fast2sms(contact['phone'], message)
+                                
+                                # Send WhatsApp if available
+                                whatsapp_sent = False
+                                if contact.get('whatsapp'):
+                                    whatsapp_sent = send_whatsapp_message(contact['whatsapp'], message)
+                                
+                                alerts_sent.append({
+                                    'contact_name': contact['name'],
+                                    'contact_phone': contact['phone'],
+                                    'sms_sent': sms_sent,
+                                    'whatsapp_sent': whatsapp_sent
+                                })
+                            
+                            # Log alert in database
+                            alert_doc = {
+                                'alert_id': str(uuid.uuid4()),
+                                'user_id': user['user_id'],
+                                'timestamp': now,
+                                'location': location,
+                                'address': address,
+                                'maps_link': maps_link,
+                                'contacts_notified': alerts_sent,
+                                'status': 'sent',
+                                'reason': 'overdue_checkin',
+                                'hours_overdue': hours_overdue
+                            }
+                            
+                            await db.alerts.insert_one(alert_doc)
+                            overdue_count += 1
+                            
+                            logger.info(f"✅ Alerts sent for {user['phone']} to {len(alerts_sent)} contacts")
+                            
+            except Exception as e:
+                logger.error(f"Error processing user {user.get('user_id')}: {str(e)}")
+                continue
+        
+        if overdue_count > 0:
+            logger.info(f"📨 Total overdue check-ins processed: {overdue_count}")
+        else:
+            logger.info("✅ No overdue check-ins found. All users are safe!")
+            
+    except Exception as e:
+        logger.error(f"Error in check_overdue_checkins: {str(e)}")
+
 # ==================== AUTH ROUTES ====================
 
 @api_router.post("/auth/send-otp")
