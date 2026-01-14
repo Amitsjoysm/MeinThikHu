@@ -89,8 +89,8 @@ export default function HomeScreen() {
   const getStatusColor = () => {
     if (!status) return '#666';
     if (status.status === 'overdue') return '#f44336';
-    if (status.status === 'never_checked_in') return '#ff9800';
-    return '#4CAF50';
+    if (status.status === 'never_checked_in') return '#FF9933';
+    return '#138808';
   };
 
   const getStatusText = () => {
@@ -116,7 +116,7 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color="#4CAF50" />
+        <ActivityIndicator size="large" color="#FF9933" />
       </SafeAreaView>
     );
   }
@@ -132,17 +132,26 @@ export default function HomeScreen() {
               setRefreshing(true);
               loadCheckInStatus();
             }}
-            tintColor="#4CAF50"
+            tintColor="#FF9933"
           />
         }
       >
+        {/* Tricolor Header Bar */}
+        <View style={styles.tricolorHeader}>
+          <View style={[styles.tricolorStripe, { backgroundColor: '#FF9933' }]} />
+          <View style={[styles.tricolorStripe, { backgroundColor: '#FFFFFF' }]} />
+          <View style={[styles.tricolorStripe, { backgroundColor: '#138808' }]} />
+        </View>
+
         <View style={styles.header}>
-          <Text style={styles.greeting}>Hello, {user?.name || 'User'}!</Text>
+          <Text style={styles.greeting}>Namaste, {user?.name || 'User'}!</Text>
           <Text style={styles.phone}>{user?.phone}</Text>
         </View>
 
         <View style={[styles.statusCard, { borderColor: getStatusColor() }]}>
-          <Ionicons name="heart-circle" size={64} color={getStatusColor()} />
+          <View style={[styles.statusIconContainer, { backgroundColor: `${getStatusColor()}15` }]}>
+            <Ionicons name="heart-circle" size={64} color={getStatusColor()} />
+          </View>
           <Text style={[styles.statusText, { color: getStatusColor() }]}>
             {getStatusText()}
           </Text>
@@ -161,14 +170,17 @@ export default function HomeScreen() {
           ) : (
             <>
               <Ionicons name="checkmark-circle" size={32} color="#fff" />
-              <Text style={styles.checkInText}>I'm OK!</Text>
+              <Text style={styles.checkInText}>Mein Theek hu!</Text>
             </>
           )}
         </TouchableOpacity>
 
         {status?.last_checkin && (
           <View style={styles.infoCard}>
-            <Text style={styles.infoLabel}>Last Check-in</Text>
+            <View style={styles.infoHeader}>
+              <Ionicons name="time" size={20} color="#FF9933" />
+              <Text style={styles.infoLabel}>Last Check-in</Text>
+            </View>
             <Text style={styles.infoValue}>
               {formatDistanceToNow(new Date(status.last_checkin), { addSuffix: true })}
             </Text>
@@ -177,23 +189,31 @@ export default function HomeScreen() {
 
         <View style={styles.featuresCard}>
           <Text style={styles.featuresTitle}>How it works</Text>
-          <View style={styles.feature}>
-            <Ionicons name="notifications" size={24} color="#4CAF50" />
-            <Text style={styles.featureText}>
-              We'll remind you to check in regularly
-            </Text>
-          </View>
-          <View style={styles.feature}>
-            <Ionicons name="alert-circle" size={24} color="#ff9800" />
-            <Text style={styles.featureText}>
-              If you miss check-in, we'll alert your contacts
-            </Text>
-          </View>
-          <View style={styles.feature}>
-            <Ionicons name="location" size={24} color="#2196F3" />
-            <Text style={styles.featureText}>
-              Your location is shared only during alerts
-            </Text>
+          <View style={styles.featuresList}>
+            <View style={styles.feature}>
+              <View style={[styles.featureIcon, { backgroundColor: 'rgba(255, 153, 51, 0.1)' }]}>
+                <Ionicons name="notifications" size={24} color="#FF9933" />
+              </View>
+              <Text style={styles.featureText}>
+                We'll remind you to check in regularly
+              </Text>
+            </View>
+            <View style={styles.feature}>
+              <View style={[styles.featureIcon, { backgroundColor: 'rgba(255, 255, 255, 0.05)' }]}>
+                <Ionicons name="alert-circle" size={24} color="#fff" />
+              </View>
+              <Text style={styles.featureText}>
+                If you miss check-in, we'll alert your contacts
+              </Text>
+            </View>
+            <View style={styles.feature}>
+              <View style={[styles.featureIcon, { backgroundColor: 'rgba(19, 136, 8, 0.1)' }]}>
+                <Ionicons name="location" size={24} color="#138808" />
+              </View>
+              <Text style={styles.featureText}>
+                Your location is shared only during alerts
+              </Text>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -204,16 +224,27 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#0a0a0a',
   },
   scrollContent: {
     padding: 24,
+  },
+  tricolorHeader: {
+    flexDirection: 'row',
+    height: 6,
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 24,
+  },
+  tricolorStripe: {
+    flex: 1,
+    height: '100%',
   },
   header: {
     marginBottom: 32,
   },
   greeting: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
     color: '#fff',
   },
@@ -223,17 +254,27 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   statusCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.8)',
+    borderRadius: 20,
     padding: 32,
     alignItems: 'center',
     marginBottom: 24,
     borderWidth: 2,
+    shadowColor: '#FF9933',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  statusIconContainer: {
+    borderRadius: 50,
+    padding: 16,
+    marginBottom: 16,
   },
   statusText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    marginTop: 16,
+    marginTop: 8,
   },
   timeText: {
     fontSize: 16,
@@ -241,13 +282,18 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   checkInButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#138808',
     borderRadius: 16,
     padding: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
+    shadowColor: '#138808',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -259,15 +305,23 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   infoCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.6)',
+    borderRadius: 16,
+    padding: 20,
     marginBottom: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.2)',
+  },
+  infoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
   },
   infoLabel: {
     fontSize: 14,
     color: '#888',
-    marginBottom: 4,
+    marginLeft: 8,
+    fontWeight: '600',
   },
   infoValue: {
     fontSize: 18,
@@ -275,25 +329,37 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   featuresCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    padding: 20,
+    backgroundColor: 'rgba(26, 26, 26, 0.6)',
+    borderRadius: 16,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.1)',
   },
   featuresTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#fff',
-    marginBottom: 16,
+    marginBottom: 20,
+  },
+  featuresList: {
+    gap: 16,
   },
   feature: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+  },
+  featureIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
   },
   featureText: {
     flex: 1,
     fontSize: 14,
     color: '#ccc',
-    marginLeft: 12,
+    lineHeight: 20,
   },
 });
