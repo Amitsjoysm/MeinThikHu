@@ -15,6 +15,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function AuthScreen() {
   const { user, loading, sendOTP, login } = useAuth();
@@ -72,7 +73,7 @@ export default function AuthScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4CAF50" />
+        <ActivityIndicator size="large" color="#FF9933" />
       </View>
     );
   }
@@ -85,13 +86,23 @@ export default function AuthScreen() {
         style={styles.keyboardView}
       >
         <View style={styles.content}>
-          <View style={styles.header}>
-            <Ionicons name="heart-circle" size={80} color="#4CAF50" />
-            <Text style={styles.title}>Mein Theek hu</Text>
-            <Text style={styles.subtitle}>Stay Safe, Stay Connected</Text>
+          {/* Tricolor Header */}
+          <View style={styles.tricolorContainer}>
+            <View style={[styles.tricolorStripe, { backgroundColor: '#FF9933' }]} />
+            <View style={[styles.tricolorStripe, { backgroundColor: '#FFFFFF' }]} />
+            <View style={[styles.tricolorStripe, { backgroundColor: '#138808' }]} />
           </View>
 
-          <View style={styles.form}>
+          <View style={styles.header}>
+            <View style={styles.iconContainer}>
+              <Ionicons name="heart-circle" size={80} color="#FF9933" />
+            </View>
+            <Text style={styles.title}>Mein Theek hu</Text>
+            <Text style={styles.subtitle}>Stay Safe, Stay Connected</Text>
+            <Text style={styles.subtitle2}>🇮🇳 Made in India</Text>
+          </View>
+
+          <View style={styles.formCard}>
             {!otpSent ? (
               <>
                 <Text style={styles.label}>Enter your phone number</Text>
@@ -159,7 +170,7 @@ export default function AuthScreen() {
           </View>
 
           <View style={styles.footer}>
-            <Ionicons name="shield-checkmark" size={20} color="#4CAF50" />
+            <Ionicons name="shield-checkmark" size={20} color="#138808" />
             <Text style={styles.footerText}>Your safety, our priority</Text>
           </View>
         </View>
@@ -171,13 +182,13 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#0a0a0a',
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#0a0a0a',
   },
   keyboardView: {
     flex: 1,
@@ -187,41 +198,78 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     justifyContent: 'center',
   },
+  tricolorContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 8,
+    flexDirection: 'row',
+  },
+  tricolorStripe: {
+    flex: 1,
+    height: '100%',
+  },
   header: {
     alignItems: 'center',
-    marginBottom: 48,
+    marginBottom: 40,
+  },
+  iconContainer: {
+    backgroundColor: 'rgba(255, 153, 51, 0.1)',
+    borderRadius: 50,
+    padding: 20,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
     color: '#fff',
-    marginTop: 16,
+    marginTop: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#888',
+    color: '#999',
     marginTop: 8,
   },
-  form: {
-    width: '100%',
+  subtitle2: {
+    fontSize: 14,
+    color: '#FF9933',
+    marginTop: 4,
+    fontWeight: '600',
+  },
+  formCard: {
+    backgroundColor: 'rgba(26, 26, 26, 0.8)',
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.2)',
+    shadowColor: '#FF9933',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
   label: {
     fontSize: 16,
     color: '#fff',
     marginBottom: 12,
+    fontWeight: '500',
   },
   phoneInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#1a1a1a',
     borderRadius: 12,
     paddingHorizontal: 16,
     marginBottom: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.3)',
   },
   countryCode: {
     fontSize: 18,
-    color: '#fff',
+    color: '#FF9933',
     marginRight: 8,
+    fontWeight: '600',
   },
   phoneInput: {
     flex: 1,
@@ -230,7 +278,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   otpInput: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#1a1a1a',
     borderRadius: 12,
     paddingHorizontal: 16,
     height: 56,
@@ -239,13 +287,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 8,
     marginBottom: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 153, 51, 0.3)',
   },
   button: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FF9933',
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#FF9933',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -253,21 +308,22 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   resendButton: {
     marginTop: 16,
     alignItems: 'center',
   },
   resendText: {
-    color: '#4CAF50',
+    color: '#FF9933',
     fontSize: 16,
+    fontWeight: '600',
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 48,
+    marginTop: 40,
   },
   footerText: {
     color: '#666',
